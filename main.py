@@ -125,10 +125,11 @@ def T(b,s,L,nc):
  d={"".join(NM[q]for q in w[0]):w for w in v}
  c=[d[x]for x in L if x in d]or v
  r=c[0];N[0]=0
+ e=TT.get((tuple(b),s))
  try:
   for h in range(1,13):
    a=-M;z=None;y=-M
-   for w in O(c,None,0):
+   for w in O(c,e[3]if e else None,0):
     n=b[:];Y(n,w);x=-R(n,-s,h-1,-M,-a,1,0 if w[1] else nc+1)
     if x>y:y=x;z=w
     if x>a:a=x
