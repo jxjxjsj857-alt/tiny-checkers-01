@@ -2,7 +2,7 @@ import json,os,sys
 from urllib.request import Request,urlopen
 U=os.environ.get("MAKEFUN_ENV_URL")or sys.exit(1)
 F="abcdefgh"
-B=24000
+B=26000
 M=100000
 NB=[];JP=[];NM=[]
 for i in range(32):
