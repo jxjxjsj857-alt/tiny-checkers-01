@@ -75,23 +75,25 @@ def O(v,t,p):
  v=sorted(v,key=k,reverse=True)
  if t in v:v.remove(t);v.insert(0,t)
  return v
-def S(b,s,a,e,p):
+def S(b,s,a,e,p,nc):
  N[0]+=1
  if N[0]>B:raise A
+ if nc>=40:return 0
  v=E(b,s)
  if v>=e:return e
  if v>a:a=v
  m=G(b,s,1)
  if not m:return -M+p if not H(b,s) else a
  for w in O(m,None,p):
-  c=b[:];Y(c,w);x=-S(c,-s,-e,-a,p+1)
+  c=b[:];Y(c,w);x=-S(c,-s,-e,-a,p+1,0 if w[1] else nc+1)
   if x>=e:return e
   if x>a:a=x
  return a
-def R(b,s,d,a,e,p):
+def R(b,s,d,a,e,p,nc):
  N[0]+=1
  if N[0]>B:raise A
- if d==0:return S(b,s,a,e,p)
+ if nc>=40:return 0
+ if d==0:return S(b,s,a,e,p,nc)
  k=(tuple(b),s);n=TT.get(k);t=None
  if n and n[0]>=d:
   t=n[3]
@@ -103,10 +105,11 @@ def R(b,s,d,a,e,p):
  b0=-M;w0=None;o=a
  for j,w in enumerate(O(v,t,p)):
   c=b[:];Y(c,w)
-  if j==0:x=-R(c,-s,d-1,-e,-a,p+1)
+  z=0 if w[1] else nc+1
+  if j==0:x=-R(c,-s,d-1,-e,-a,p+1,z)
   else:
-   x=-R(c,-s,d-1,-a-1,-a,p+1)
-   if a<x<e:x=-R(c,-s,d-1,-e,-a,p+1)
+   x=-R(c,-s,d-1,-a-1,-a,p+1,z)
+   if a<x<e:x=-R(c,-s,d-1,-e,-a,p+1,z)
   if x>b0:b0=x;w0=w
   if b0>a:a=b0
   if a>=e:
@@ -116,7 +119,7 @@ def R(b,s,d,a,e,p):
    break
  TT[k]=(d,2 if b0<=o else 1 if b0>=e else 0,b0,w0)
  return b0
-def T(b,s,L):
+def T(b,s,L,nc):
  v=G(b,s)
  if len(v)==1:return"".join(NM[q]for q in v[0][0])
  d={"".join(NM[q]for q in w[0]):w for w in v}
@@ -126,7 +129,7 @@ def T(b,s,L):
   for h in range(1,13):
    a=-M;z=None;y=-M
    for w in O(c,None,0):
-    n=b[:];Y(n,w);x=-R(n,-s,h-1,-M,-a,1)
+    n=b[:];Y(n,w);x=-R(n,-s,h-1,-M,-a,1,0 if w[1] else nc+1)
     if x>y:y=x;z=w
     if x>a:a=x
    r=z
@@ -147,6 +150,4 @@ while 1:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   b=D(g["position"]);s=1 if g["position"].split()[1]=="b" else -1
-  g=Pp("/move",{"game":g["game"],"move":T(b,s,g["legal_moves"])})
- print("game",g["game"],g["outcome"],g.get("reason"),file=sys.stderr)
-print("done",g.get("wins"),g.get("draws"),g.get("losses"),file=sys.stderr)
+  g=Pp("/move",{"game":g["game"],"move":T(b,s,g["legal_moves"],int(g["position"].split()[2]))})
